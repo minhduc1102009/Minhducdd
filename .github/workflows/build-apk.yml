@@ -22,11 +22,13 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      # Tự tìm thư mục project, dù nằm ở gốc repo hay trong thư mục AITraLoi
+      # Giải nén file zip (nếu có) rồi tự tìm thư mục project
       - name: Build
         run: |
-          dir=$(dirname "$(find . -name settings.gradle.kts | head -n 1)")
-          gradle -p "$dir" :app:assembleDebug --no-daemon --stacktrace
+          if [ -f AITraLoi_v120.zip ]; then unzip -oq AITraLoi_v120.zip -d src; fi
+          f=$(find . -name settings.gradle.kts | head -n 1)
+          if [ -z "$f" ]; then echo "Chua co ma nguon trong kho"; exit 1; fi
+          gradle -p "$(dirname "$f")" :app:assembleDebug --no-daemon --stacktrace
 
       - uses: actions/upload-artifact@v7
         with:
